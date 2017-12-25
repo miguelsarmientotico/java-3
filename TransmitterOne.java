@@ -1,12 +1,13 @@
 class TransmitterOne<T> extends Thread{
   private Port<T> p;
-  public Transmitter(Port<T> p){ 
+  private T dato;
+  public TransmitterOne(Port<T> p,T dato){ 
     this.p = p; 
+    this.dato=dato;
   }
   public void run(){
-    Integer num = new Integer();
     System.out.println("Enviando el numero");
-    p.send(num);
+    p.send(dato);
     System.out.println("Numero enviado, sigo con mi vida!");
   }
 }
