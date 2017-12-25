@@ -1,10 +1,13 @@
 class Main{
   public static void main(String[] args){
-    Port p = new Port();
-    Transmitter t = new Transmitter(p);
-    Receiver r = new Receiver(p);
+    
+    Port<Integer> p = new Port<Integer>();
+    TransmitterOne<Integer> t1 = new TransmitterOne<Integer>(p);
+    TransmitterTwo<Integer> t2 = new TransmitterTwo<Integer>(p);
+    Receiver<Integer> r = new Receiver<Integer>(p);
 
-    t.start();
+    t1.start();
+    t2.start();
     r.start();
 
   }

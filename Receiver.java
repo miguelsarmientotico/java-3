@@ -1,10 +1,12 @@
-class Receiver extends Thread{
-  private Port p;
-  public Receiver(Port p){ this.p = p; }
+class Receiver<T> extends Thread{
+  private Port<T> p;
+  public Receiver(Port<T> p){ 
+    this.p = p; 
+  }
   public void run(){
-    System.out.println("Esperando recibir un mensaje");
-    Message m = p.receive();
-    System.out.println("Mensaje recibido");
+    System.out.println("Esperando recibir un Numero");
+    T m = p.receive();
+    System.out.println("Numero recibido");
     p.reply(m);
   }
 }
