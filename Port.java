@@ -1,14 +1,14 @@
 import java.util.*;
 
-public class Port<T> {
+public class Port<T extends Comparable<T>> {
   int nextId= 0;
   int served= 0;
   List<T> msgList= new ArrayList<T>();
   int maxsize;
 
-  int temp=0;
-  boolean estado =false;
-
+  T msg1;
+  T msg2;
+ 
   public Port() { 
     this(100); 
   }
@@ -17,12 +17,12 @@ public class Port<T> {
     this.maxsize= maxsize;
   }
 
-  public synchronized T receive() {
+  public synchronized ArrayList<T> receive() {
     try {
       while (msgList.isEmpty())
         wait();
       notifyAll();
-      return msgList.remove(0);
+      return (ArrayList<T>)msgList;
     }
     catch (InterruptedException excp) {
       return null;
@@ -50,24 +50,33 @@ public class Port<T> {
   }
 
   public void sendOne(T msg) {
+    msg1=msg;
     submitOne(msg);
-    waitReplyOne(msg);
+    //waitReplyOne(msg);
+    return;
   }
 
   public void sendTwo(T msg) {
+    msg2=msg;
     submitTwo(msg);
-    waitReplyTwo(msg);
+    //waitReplyTwo(msg);
+    return;
   }
 
   public synchronized void submitOne(T msg) {
     try {
       int id= nextId++;
-      while (id>served || msgList.size()>=maxsize||estado!=false)
-        wait();
-      estado=true;
+      boolean res=true;
+      while (id>served || msgList.size()>=maxsize||res){
+        wait(1000);
+        if(msg1.compareTo(msg2)==-1){
+          res=false;
+        }
+      }
       served++;
-      msgList.add(msg);
+      msgList.add(msg1);
       //msg.isReplied= false;
+      msg=null;
       notifyAll();
     }
     catch (InterruptedException excp) {
@@ -77,13 +86,18 @@ public class Port<T> {
   public synchronized void submitTwo(T msg) {
     try {
       int id= nextId++;
-      while (id>served || msgList.size()>=maxsize||estado!=true)
-        wait();
-      estado=false;
+      boolean res=true;
+      while (id>served || msgList.size()>=maxsize){
+        wait(1000);
+        if(msg1.compareTo(msg2)==1){
+          res=false;
+        }
+      }
       served++;
-      msgList.add(msg);
+      msgList.add(msg2);
       //msg.isReplied= false;
       notifyAll();
+      msg=null;
     }
     catch (InterruptedException excp) {
     }
@@ -111,11 +125,8 @@ public class Port<T> {
     }
   }
 
-  public void reply(T msg) {
-    synchronized (msg) {
-      //msg.isReplied= true;
-      
-      msg.notifyAll();
-    }
+  public synchronized void reply() {
+    msgList=new ArrayList<T>();
+    notifyAll();
   }
 }

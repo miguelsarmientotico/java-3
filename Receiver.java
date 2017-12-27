@@ -1,4 +1,5 @@
-class Receiver<T> extends Thread{
+import java.util.*;
+class Receiver<T extends Comparable<T>> extends Thread{
   private Port<T> p;
   private ArrayList<T> dato;
   public Receiver(Port<T> p){ 
@@ -6,9 +7,18 @@ class Receiver<T> extends Thread{
     dato =new ArrayList<T>();
   }
   public void run(){
-    System.out.println("Esperando recibir un Numero");
-    dato.add(p.receive());
-    System.out.println("Numero recibido");
-    p.reply(dato);
+    try{
+      dato.addAll(p.receive());
+      System.out.println(dato);
+      assert(dato.get(0)<dato.get(1));
+      assert(dato.get(1)<dato.get(2));
+      assert(dato.get(2)<dato.get(3));
+      assert(dato.get(3)<dato.get(4));
+      assert(dato.get(4)<dato.get(5));
+      p.reply();
+    }
+    catch(Exception e){
+    
+    }
   }
 }

@@ -1,5 +1,5 @@
 import java.util.*;
-class TransmitterTwo<T> extends Thread{
+class TransmitterTwo<T extends Comparable<T>> extends Thread{
   private Port<T> p;
   private Stack<T> dato;
   public TransmitterTwo(Port<T> p, Stack<T> dato){ 
@@ -7,8 +7,11 @@ class TransmitterTwo<T> extends Thread{
     this.dato=dato;
   }
   public void run(){
-    while(!dato.empty()){
-      p.send(dato.pop());  
+    try{
+      while(!dato.empty()){
+        p.sendTwo(dato.pop());  
+      }
     }
+    catch(Exception e){}
   }
 }
