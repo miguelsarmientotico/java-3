@@ -1,7 +1,8 @@
+import java.util.*;
 class TransmitterOne<T> extends Thread{
   private Port<T> p;
-  private T dato;
-  public TransmitterOne(Port<T> p,T dato){ 
+  private ArrayList<T> dato;
+  public TransmitterOne(Port<T> p,ArrayList<T> dato){ 
     this.p = p; 
     this.dato=dato;
   }

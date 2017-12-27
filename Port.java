@@ -7,7 +7,9 @@ public class Port<T> {
   List<T> msgList= new ArrayList<T>();
   int maxsize;
 
-  public Port() { this(100); }
+  public Port() { 
+    this(100); 
+  }
 
   public Port(int maxsize) {
     this.maxsize= maxsize;
@@ -45,18 +47,18 @@ public class Port<T> {
     }
   }
 
-  public void send(T msg) {
+  public void send(ArrayList<T> msg) {
     submit(msg);
     waitReply(msg);
   }
 
-  public synchronized void submit(T msg) {
+  public synchronized void submit(ArrayList<T> msg) {
     try {
       int id= nextId++;
       while (id>served || msgList.size()>=maxsize)
         wait();
       served++;
-      msgList.add(msg);
+      msgList.add(msg.get);
       //msg.isReplied= false;
       notifyAll();
     }
@@ -64,11 +66,11 @@ public class Port<T> {
     }
   }
 
-  public void waitReply(T msg) {
+  public void waitReply(ArrayList<T> msg) {
     try {
       synchronized (msg) {
         
-//        while (!msg.isReplied)
+//      while (!msg.isReplied)
 
         while (msg!=null)
 
@@ -79,9 +81,10 @@ public class Port<T> {
     }
   }
 
-  public void reply(T msg) {
+  public void reply(ArrayList<T> msg) {
     synchronized (msg) {
       //msg.isReplied= true;
+      
       msg.notifyAll();
     }
   }
