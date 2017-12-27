@@ -3,9 +3,11 @@ import java.util.*;
 public class Port<T> {
   int nextId= 0;
   int served= 0;
-
   List<T> msgList= new ArrayList<T>();
   int maxsize;
+
+  int temp=0;
+  boolean estado =false;
 
   public Port() { 
     this(100); 
@@ -47,18 +49,24 @@ public class Port<T> {
     }
   }
 
-  public void send(ArrayList<T> msg) {
-    submit(msg);
-    waitReply(msg);
+  public void sendOne(T msg) {
+    submitOne(msg);
+    waitReplyOne(msg);
   }
 
-  public synchronized void submit(ArrayList<T> msg) {
+  public void sendTwo(T msg) {
+    submitTwo(msg);
+    waitReplyTwo(msg);
+  }
+
+  public synchronized void submitOne(T msg) {
     try {
       int id= nextId++;
-      while (id>served || msgList.size()>=maxsize)
+      while (id>served || msgList.size()>=maxsize||estado!=false)
         wait();
+      estado=true;
       served++;
-      msgList.add(msg.get);
+      msgList.add(msg);
       //msg.isReplied= false;
       notifyAll();
     }
@@ -66,14 +74,25 @@ public class Port<T> {
     }
   }
 
-  public void waitReply(ArrayList<T> msg) {
+  public synchronized void submitTwo(T msg) {
+    try {
+      int id= nextId++;
+      while (id>served || msgList.size()>=maxsize||estado!=true)
+        wait();
+      estado=false;
+      served++;
+      msgList.add(msg);
+      //msg.isReplied= false;
+      notifyAll();
+    }
+    catch (InterruptedException excp) {
+    }
+  }
+
+  public void waitReplyOne(T msg) {
     try {
       synchronized (msg) {
-        
-//      while (!msg.isReplied)
-
         while (msg!=null)
-
           msg.wait();
       }
     }
@@ -81,7 +100,18 @@ public class Port<T> {
     }
   }
 
-  public void reply(ArrayList<T> msg) {
+  public void waitReplyTwo(T msg) {
+    try {
+      synchronized (msg) {
+        while (msg!=null)
+          msg.wait();
+      }
+    }
+    catch (InterruptedException excp) {
+    }
+  }
+
+  public void reply(T msg) {
     synchronized (msg) {
       //msg.isReplied= true;
       

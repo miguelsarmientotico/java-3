@@ -7,7 +7,7 @@ class Receiver<T> extends Thread{
   }
   public void run(){
     System.out.println("Esperando recibir un Numero");
-    ArrayList<T> dato = p.receive();
+    dato.add(p.receive());
     System.out.println("Numero recibido");
     p.reply(dato);
   }
